@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Exámenes LaTeX | Ubuntu Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Remezcla de Iconos -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar: Configuration -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="ri-article-line"></i>
+                <h1>TeX Gen <span class="badge">Pro</span></h1>
+            </div>
+
+            <div class="config-section">
+                <h2><i class="ri-settings-4-line"></i> Configuración General</h2>
+                
+                <div class="input-group">
+                    <label>Institución / Facultad</label>
+                    <input type="text" id="faculty" value="Facultad de Ciencias Agropecuarias y Naturales">
+                </div>
+                
+                <div class="input-group">
+                    <label>Programa</label>
+                    <input type="text" id="program" value="Matemáticas">
+                </div>
+
+                <div class="input-group">
+                    <label>Nombre del Curso</label>
+                    <input type="text" id="course" value="Matemáticas Uno">
+                </div>
+
+                <div class="row">
+                    <div class="input-group">
+                        <label>Tipo de Evaluación</label>
+                        <input type="text" id="examType" value="Quiz-04">
+                    </div>
+                    <div class="input-group">
+                        <label>Fecha</label>
+                        <input type="text" id="date" value="21 de mayo del 2024">
+                    </div>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <h2><i class="ri-file-list-3-line"></i> Instrucciones</h2>
+                <div class="input-group">
+                    <textarea id="instructions" rows="4">Por favor, muestre todo el desarrollo de su trabajo de forma ordenada!
+No se dará crédito a las respuestas que no tengan trabajo argumentado.
+No se responden dudas durante el desarrollo del quiz.
+Tiene 65 minutos para dar respuesta a todo el quiz.</textarea>
+                </div>
+            </div>
+
+            <div class="config-section">
+                <h2><i class="ri-calculator-line"></i> Distribución de Puntos</h2>
+
+                <div class="points-summary">
+                    <div class="points-display">
+                        <div class="points-current">
+                            <span class="label">Puntos Asignados:</span>
+                            <span id="currentPoints" class="value">0</span>
+                        </div>
+                        <div class="points-progress">
+                            <div id="pointsProgressBar" class="progress-bar" style="width: 0%"></div>
+                        </div>
+                        <div class="points-remaining">
+                            <span class="label">Puntos Restantes:</span>
+                            <span id="remainingPoints" class="value remaining">50</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="points-actions">
+                    <button id="autoDistributeBtn" class="btn btn-ghost btn-sm">
+                        <i class="ri-pie-chart-2-line"></i> Distribuir Equitativamente
+                    </button>
+                    <button id="templateBtn" class="btn btn-ghost btn-sm">
+                        <i class="ri-layout-grid-line"></i> Usar Plantilla
+                    </button>
+                </div>
+            </div>
+
+            <div class="footer-actions">
+                <button id="compileBtn" class="btn btn-primary btn-lg">
+                    <i class="ri-file-pdf-line"></i> Compilar a PDF
+                </button>
+                <button id="generateBtn" class="btn btn-secondary btn-lg" style="margin-top: 0.5rem;">
+                    <i class="ri-download-cloud-2-line"></i> Descargar .tex
+                </button>
+                <div id="compileStatus" class="compile-status"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content: Question Selection & Preview -->
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="search-bar">
+                    <i class="ri-search-line"></i>
+                    <input type="text" id="searchBox" placeholder="Buscar preguntas por tema, tag...">
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="label">Preguntas:</span>
+                        <span class="value" id="questionCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="label">Puntos Totales:</span>
+                        <span class="value" id="totalPoints">0</span>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-grid">
+                <!-- Question Bank -->
+                <section class="panel question-bank">
+                    <div class="panel-header">
+                        <h3>Banco de Preguntas</h3>
+                        <div class="filters" id="filterContainer">
+                            <button class="filter-tag active" data-filter="all">Todos</button>
+                            <!-- Filters will be dynamically generated -->
+                        </div>
+                    </div>
+                    <div class="question-list" id="databaseList">
+                        <!-- Questions will be injected here via JS -->
+                    </div>
+                </section>
+
+                <!-- Selected Questions (Exam Preview) -->
+                <section class="panel exam-preview">
+                    <div class="panel-header">
+                        <h3>Vista Previa del Examen <span class="subtitle">(Drag & Drop)</span></h3>
+                        <button id="clearBtn" class="btn btn-ghost btn-sm">Limpiar Todo</button>
+                    </div>
+                    <div class="selected-list" id="selectedList">
+                        <div class="empty-state">
+                            <i class="ri-drag-drop-line"></i>
+                            <p>Arrastra preguntas aquí o haz clic en "+" para añadirlas al examen.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="code-preview-toggle">
+                        <button id="toggleCodeBtn" class="btn btn-secondary btn-sm">
+                           <i class="ri-code-s-slash-line"></i> Ver Código LaTeX Generado
+                        </button>
+                    </div>
+                    
+                    <div id="latexCodeContainer" class="latex-code hidden">
+                        <pre><code id="latexOutput"></code></pre>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Template Selection -->
+    <div id="templateModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="ri-layout-grid-line"></i> Plantillas de Evaluación</h2>
+                <button class="modal-close" id="closeTemplateModal">
+                    <i class="ri-close-line"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="template-grid">
+                    <div class="template-card" data-template="quiz-simple">
+                        <div class="template-icon"><i class="ri-file-list-line"></i></div>
+                        <h3>Quiz Simple</h3>
+                        <p>5 preguntas × 10 pts</p>
+                        <div class="template-details">Total: 50 pts</div>
+                    </div>
+                    <div class="template-card" data-template="quiz-variado">
+                        <div class="template-icon"><i class="ri-list-check-2"></i></div>
+                        <h3>Quiz Variado</h3>
+                        <p>3 fáciles (5 pts) + 2 medias (10 pts) + 1 difícil (15 pts)</p>
+                        <div class="template-details">Total: 50 pts</div>
+                    </div>
+                    <div class="template-card" data-template="parcial">
+                        <div class="template-icon"><i class="ri-article-line"></i></div>
+                        <h3>Parcial</h3>
+                        <p>2 preguntas × 25 pts</p>
+                        <div class="template-details">Total: 50 pts</div>
+                    </div>
+                    <div class="template-card" data-template="examen-completo">
+                        <div class="template-icon"><i class="ri-book-open-line"></i></div>
+                        <h3>Examen Completo</h3>
+                        <p>10 preguntas × 5 pts</p>
+                        <div class="template-details">Total: 50 pts</div>
+                    </div>
+                    <div class="template-card" data-template="mixto">
+                        <div class="template-icon"><i class="ri-stack-line"></i></div>
+                        <h3>Mixto</h3>
+                        <p>4 cortas (5 pts) + 2 largas (15 pts)</p>
+                        <div class="template-details">Total: 50 pts</div>
+                    </div>
+                    <div class="template-card" data-template="personalizado">
+                        <div class="template-icon"><i class="ri-settings-3-line"></i></div>
+                        <h3>Personalizado</h3>
+                        <p>Define tu propia estructura</p>
+                        <div class="template-details">Total: 50 pts</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>

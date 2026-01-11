@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test - Verificación de Cambios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #0f172a;
+            color: #f8fafc;
+        }
+        .test-box {
+            background: #1e293b;
+            border: 2px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .success { border-color: #22c55e; background: rgba(34, 197, 94, 0.1); }
+        .error { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+        h1 { color: #6366f1; }
+        pre {
+            background: #000;
+            color: #33ff00;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .button {
+            background: #6366f1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover { background: #4f46e5; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Verificación de Cambios v2.1</h1>
+
+    <div class="test-box">
+        <h2>1. Verificar Archivos</h2>
+        <button class="button" onclick="checkFiles()">Verificar</button>
+        <div id="filesResult"></div>
+    </div>
+
+    <div class="test-box">
+        <h2>2. Estado del Servidor</h2>
+        <p>✅ Servidor corriendo en: <strong>http://localhost:3000</strong></p>
+        <button class="button" onclick="window.open('http://localhost:3000/index.html', '_blank')">Abrir Aplicación</button>
+    </div>
+
+    <div class="test-box">
+        <h2>3. Qué Deberías Ver</h2>
+        <p>En el <strong>sidebar izquierdo</strong>, entre "Instrucciones" y los botones de compilar:</p>
+        <pre>
+🧮 Distribución de Puntos
+
+  Puntos Asignados:  0
+  ▓░░░░░░░░░░░░░░░  0%
+  Puntos Restantes: 50
+
+  [⚡ Distribuir Equitativamente]
+  [📋 Usar Plantilla]
+        </pre>
+    </div>
+
+    <div class="test-box">
+        <h2>4. Soluciones si no ves los cambios</h2>
+        <ol>
+            <li><strong>Recarga con Ctrl+Shift+R</strong> (limpia caché)</li>
+            <li><strong>Abre en modo incógnito</strong> (Ctrl+Shift+N)</li>
+            <li><strong>Cierra y abre el navegador</strong></li>
+            <li><strong>Verifica la consola</strong> (F12 → Console)</li>
+        </ol>
+        <button class="button" onclick="showInstructions()">Ver Instrucciones Detalladas</button>
+    </div>
+
+    <div class="test-box">
+        <h2>5. Prueba Rápida</h2>
+        <p>Simula la nueva interfaz aquí:</p>
+        <div style="background: #0f172a; padding: 20px; border-radius: 10px;">
+            <h3 style="color: #94a3b8; font-size: 0.9rem;">🧮 DISTRIBUCIÓN DE PUNTOS</h3>
+            <div style="background: #1e293b; padding: 15px; border-radius: 10px; border: 1px solid #334155;">
+                <div style="display: flex; justify-content: space-between; margin: 10px 0;">
+                    <span>Puntos Asignados:</span>
+                    <span id="currentPts" style="color: #6366f1; font-weight: bold;">0</span>
+                </div>
+                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 999px; overflow: hidden; margin: 10px 0;">
+                    <div id="progressBar" style="background: linear-gradient(90deg, #6366f1, #22c55e); height: 100%; width: 0%; transition: width 0.3s;"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin: 10px 0;">
+                    <span>Puntos Restantes:</span>
+                    <span id="remainingPts" style="color: #22c55e; font-weight: bold;">50</span>
+                </div>
+                <button class="button" style="width: 100%; margin-top: 10px;" onclick="testDistribute()">⚡ Distribuir Equitativamente (Demo)</button>
+                <button class="button" style="width: 100%; margin-top: 10px;" onclick="testTemplate()">📋 Usar Plantilla (Demo)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="instructionsModal" style="display:none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; overflow: auto;">
+        <div style="max-width: 800px; margin: 50px auto; background: #1e293b; padding: 30px; border-radius: 10px;">
+            <h2>📖 Instrucciones Detalladas</h2>
+            <h3>Paso 1: Limpiar Caché del Navegador</h3>
+            <pre>
+Firefox: Ctrl+Shift+R o Ctrl+F5
+Chrome: Ctrl+Shift+R o Ctrl+F5
+            </pre>
+
+            <h3>Paso 2: Abrir DevTools</h3>
+            <pre>
+Presiona F12
+Ve a la pestaña "Console"
+Busca errores en rojo
+            </pre>
+
+            <h3>Paso 3: Verificar Archivos</h3>
+            <pre>
+Pestaña "Network" en DevTools
+Recarga la página
+Verifica que index.html, app.js y style.css se carguen
+            </pre>
+
+            <h3>Paso 4: Si Persiste</h3>
+            <pre>
+1. Detén el servidor (Ctrl+C en terminal)
+2. Ejecuta: npm start
+3. Abre en incógnito: Ctrl+Shift+N
+4. Ve a: http://localhost:3000/index.html
+            </pre>
+
+            <button class="button" onclick="document.getElementById('instructionsModal').style.display='none'">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        function checkFiles() {
+            const result = document.getElementById('filesResult');
+            result.innerHTML = '<p>Verificando archivos...</p>';
+
+            fetch('/index.html')
+                .then(r => r.text())
+                .then(html => {
+                    const hasPoints = html.includes('Distribución de Puntos');
+                    const hasModal = html.includes('templateModal');
+                    const hasButtons = html.includes('autoDistributeBtn');
+
+                    let status = '<ul>';
+                    status += `<li>${hasPoints ? '✅' : '❌'} Sección "Distribución de Puntos"</li>`;
+                    status += `<li>${hasModal ? '✅' : '❌'} Modal de plantillas</li>`;
+                    status += `<li>${hasButtons ? '✅' : '❌'} Botones de distribución</li>`;
+                    status += '</ul>';
+
+                    result.innerHTML = status;
+
+                    if (hasPoints && hasModal && hasButtons) {
+                        result.className = 'test-box success';
+                        result.innerHTML += '<p><strong>✅ Todos los cambios están en el servidor!</strong></p>';
+                        result.innerHTML += '<p>Si no los ves, es problema de caché del navegador. Presiona <strong>Ctrl+Shift+R</strong></p>';
+                    } else {
+                        result.className = 'test-box error';
+                        result.innerHTML += '<p><strong>❌ Faltan algunos cambios</strong></p>';
+                    }
+                })
+                .catch(e => {
+                    result.innerHTML = `<p class="error">Error: ${e.message}</p>`;
+                });
+        }
+
+        function testDistribute() {
+            const pts = 50;
+            document.getElementById('currentPts').textContent = pts;
+            document.getElementById('remainingPts').textContent = 0;
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('progressBar').style.background = 'linear-gradient(90deg, #22c55e, #16a34a)';
+            alert('✅ Demo: 5 preguntas × 10 puntos = 50 puntos\n\nAsí debería funcionar en la app real!');
+        }
+
+        function testTemplate() {
+            alert('📋 Demo: Modal de Plantillas\n\nEn la app real verías:\n\n1. Quiz Simple (5×10 pts)\n2. Quiz Variado (3×5 + 2×10 + 1×15)\n3. Parcial (2×25 pts)\n4. Examen Completo (10×5 pts)\n5. Mixto (4×5 + 2×15)\n6. Personalizado\n\nAl hacer clic en cualquiera, se aplicaría automáticamente.');
+        }
+
+        function showInstructions() {
+            document.getElementById('instructionsModal').style.display = 'block';
+        }
+
+        // Auto-check on load
+        setTimeout(checkFiles, 500);
+    </script>
+</body>
+</html>

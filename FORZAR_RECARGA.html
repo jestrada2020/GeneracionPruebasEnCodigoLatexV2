@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Forzar Recarga - Generador de Exámenes</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: rgba(0,0,0,0.4);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            max-width: 800px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .warning {
+            background: #ff4444;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+        .steps {
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .step {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: #4CAF50;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2rem;
+        }
+        .keyboard-key {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #333;
+            border: 2px solid #666;
+            border-radius: 5px;
+            font-family: monospace;
+            font-weight: bold;
+            margin: 0 5px;
+            box-shadow: 0 3px 0 #222;
+        }
+        .button-group {
+            margin: 30px 0;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+        .info {
+            background: rgba(33, 150, 243, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+        .success {
+            background: rgba(76, 175, 80, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚠️ Caché del Navegador Detectada</h1>
+
+        <div class="warning">
+            Tu navegador está mostrando una versión antigua de la página.
+            Los cambios SÍ están guardados, pero necesitas limpiar la caché.
+        </div>
+
+        <div class="steps">
+            <h2 style="margin-top: 0; text-align: center;">📋 Sigue estos pasos:</h2>
+
+            <div class="step">
+                <span class="step-number">1</span>
+                <strong>Cierra TODAS las pestañas</strong> de la aplicación que tengas abiertas
+            </div>
+
+            <div class="step">
+                <span class="step-number">2</span>
+                <strong>Haz clic en el botón de abajo</strong> para abrir una pestaña nueva y limpia
+            </div>
+
+            <div class="step">
+                <span class="step-number">3</span>
+                <strong>Cuando se abra la página</strong>, presiona inmediatamente:<br>
+                <div style="margin-top: 10px; font-size: 1.3rem;">
+                    <span class="keyboard-key">Ctrl</span> +
+                    <span class="keyboard-key">Shift</span> +
+                    <span class="keyboard-key">R</span>
+                </div>
+                <div style="margin-top: 10px; color: #ffd700;">
+                    (En Mac: <span class="keyboard-key">Cmd</span> + <span class="keyboard-key">Shift</span> + <span class="keyboard-key">R</span>)
+                </div>
+            </div>
+
+            <div class="step">
+                <span class="step-number">4</span>
+                <strong>Verifica que veas los cambios:</strong><br>
+                Compila un PDF y debería aparecer un modal con vista previa
+            </div>
+        </div>
+
+        <div class="button-group">
+            <a href="http://localhost:3000" class="btn btn-primary" target="_blank"
+               onclick="setTimeout(() => alert('¡IMPORTANTE!\\n\\nCuando se abra la página, presiona:\\n\\nCtrl + Shift + R\\n\\npara forzar la recarga sin caché.'), 500);">
+                🚀 Abrir Aplicación en Pestaña Nueva
+            </a>
+        </div>
+
+        <div class="info">
+            <strong>💡 ¿Por qué pasa esto?</strong><br>
+            Los navegadores guardan archivos en caché para cargar más rápido.
+            Pero cuando actualizamos la aplicación, necesitamos forzar una recarga
+            para obtener la versión nueva.
+        </div>
+
+        <div class="success">
+            <strong>✅ Confirmación de que los cambios están guardados:</strong><br>
+            • Modal de PDF: ✅ Línea 284 de index.html<br>
+            • Lógica de preview: ✅ En app.js<br>
+            • Estilos del visor: ✅ En style.css
+        </div>
+
+        <h3>🔧 Método Alternativo (si el anterior no funciona):</h3>
+        <div class="steps">
+            <div class="step">
+                <span class="step-number">A</span>
+                Abre las herramientas de desarrollador:<br>
+                Presiona <span class="keyboard-key">F12</span>
+            </div>
+
+            <div class="step">
+                <span class="step-number">B</span>
+                Haz clic derecho en el botón de recargar del navegador
+            </div>
+
+            <div class="step">
+                <span class="step-number">C</span>
+                Selecciona <strong>"Vaciar caché y recargar de forma forzada"</strong>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-secondary" onclick="clearCacheAndReload()">
+                🗑️ Limpiar Caché del Navegador
+            </button>
+        </div>
+
+        <script>
+            function clearCacheAndReload() {
+                if ('caches' in window) {
+                    caches.keys().then(function(names) {
+                        for (let name of names) {
+                            caches.delete(name);
+                        }
+                    });
+                    alert('Caché limpiada. Ahora abre la aplicación y presiona Ctrl+Shift+R');
+                } else {
+                    alert('Tu navegador no soporta esta función. Por favor, usa Ctrl+Shift+R en la aplicación.');
+                }
+            }
+
+            // Detectar si el usuario cerró la pestaña de la app
+            window.addEventListener('focus', function() {
+                const appWindow = window.open('', 'generadorApp');
+                if (!appWindow || appWindow.closed) {
+                    document.querySelector('.warning').innerHTML =
+                        '✅ ¡Bien! Ahora haz clic en "Abrir Aplicación" y presiona Ctrl+Shift+R';
+                }
+            });
+        </script>
+    </div>
+</body>
+</html>

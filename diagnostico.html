@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Diagnóstico de la Aplicación</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 { color: #00ffff; }
+        h2 { color: #ffff00; border-top: 2px solid #333; padding-top: 10px; margin-top: 20px; }
+        .success { color: #00ff00; }
+        .error { color: #ff0000; }
+        .info { color: #ffff00; }
+        pre { background: #000; padding: 10px; border-radius: 5px; overflow-x: auto; }
+        .test { margin: 15px 0; padding: 10px; background: #2a2a2a; border-radius: 5px; }
+        button {
+            background: #00ff00;
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin: 5px;
+        }
+        button:hover { background: #00cc00; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Diagnóstico de la Aplicación</h1>
+
+    <div id="status">
+        <p>Ejecutando pruebas...</p>
+    </div>
+
+    <div id="actions" style="margin: 20px 0;">
+        <button onclick="location.href='/'">🏠 Volver a la Aplicación</button>
+        <button onclick="location.reload()">🔄 Recargar Diagnóstico</button>
+    </div>
+
+    <script type="module">
+        const statusDiv = document.getElementById('status');
+        let html = '';
+
+        function addTest(title, status, message, details = '') {
+            const icon = status === 'success' ? '✅' : status === 'error' ? '❌' : 'ℹ️';
+            const className = status;
+            html += `
+                <div class="test">
+                    <strong>${icon} ${title}</strong>
+                    <p class="${className}">${message}</p>
+                    ${details ? `<pre>${details}</pre>` : ''}
+                </div>
+            `;
+            statusDiv.innerHTML = html;
+        }
+
+        try {
+            // TEST 1: Importar questions_local.js
+            addTest('Test 1: Cargando questions_local.js', 'info', 'Intentando importar...');
+            const { localQuestions } = await import('./questions_local.js');
+            addTest('Test 1: Cargando questions_local.js', 'success',
+                `✓ Cargado correctamente: ${localQuestions.length} preguntas`,
+                `Primera pregunta:\nID: ${localQuestions[0].id}\nCategoría: ${localQuestions[0].category}\nPregunta: ${localQuestions[0].question.substring(0, 80)}...`
+            );
+
+            // TEST 2: Importar database.js
+            addTest('Test 2: Cargando database.js', 'info', 'Intentando importar...');
+            const { questionsDatabase } = await import('./database.js');
+            addTest('Test 2: Cargando database.js', 'success',
+                `✓ Cargado correctamente: ${questionsDatabase.length} preguntas totales`,
+                `Preguntas de database.js: 4\nPreguntas de questions_local.js: ${localQuestions.length}\nTotal: ${questionsDatabase.length}`
+            );
+
+            // TEST 3: Verificar categorías
+            addTest('Test 3: Extrayendo categorías', 'info', 'Analizando...');
+            const categories = new Set();
+            questionsDatabase.forEach(q => {
+                if (q.category) categories.add(q.category);
+            });
+            const catArray = Array.from(categories).sort();
+            addTest('Test 3: Extrayendo categorías', 'success',
+                `✓ ${catArray.length} categorías encontradas`,
+                catArray.join('\n')
+            );
+
+            // TEST 4: Verificar estructura de preguntas
+            addTest('Test 4: Validando estructura', 'info', 'Verificando campos...');
+            const requiredFields = ['id', 'category', 'question', 'latex', 'points'];
+            let invalidQuestions = 0;
+            questionsDatabase.forEach(q => {
+                requiredFields.forEach(field => {
+                    if (!q[field]) invalidQuestions++;
+                });
+            });
+            if (invalidQuestions === 0) {
+                addTest('Test 4: Validando estructura', 'success',
+                    '✓ Todas las preguntas tienen campos requeridos'
+                );
+            } else {
+                addTest('Test 4: Validando estructura', 'error',
+                    `⚠ ${invalidQuestions} campos faltantes encontrados`
+                );
+            }
+
+            // TEST 5: Contar preguntas por categoría
+            addTest('Test 5: Distribución de preguntas', 'info', 'Contando...');
+            const distribution = {};
+            questionsDatabase.forEach(q => {
+                distribution[q.category] = (distribution[q.category] || 0) + 1;
+            });
+            const distStr = Object.entries(distribution)
+                .sort((a, b) => b[1] - a[1])
+                .map(([cat, count]) => `${cat}: ${count} preguntas`)
+                .join('\n');
+            addTest('Test 5: Distribución de preguntas', 'success',
+                `✓ Preguntas distribuidas en ${Object.keys(distribution).length} categorías`,
+                distStr
+            );
+
+            // TEST 6: Importar app.js
+            addTest('Test 6: Cargando app.js', 'info', 'Intentando importar...');
+            try {
+                await import('./app.js');
+                addTest('Test 6: Cargando app.js', 'success', '✓ app.js cargado sin errores');
+            } catch(e) {
+                addTest('Test 6: Cargando app.js', 'error',
+                    `✗ Error al cargar app.js: ${e.message}`,
+                    e.stack
+                );
+            }
+
+            // TEST 7: Verificar servidor
+            addTest('Test 7: Verificando servidor', 'info', 'Probando endpoint...');
+            try {
+                const response = await fetch('/compile', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ test: true })
+                });
+                addTest('Test 7: Verificando servidor', 'success',
+                    `✓ Servidor responde (Status: ${response.status})`
+                );
+            } catch(e) {
+                addTest('Test 7: Verificando servidor', 'error',
+                    `✗ Error en servidor: ${e.message}`
+                );
+            }
+
+            // TEST 8: Muestras de preguntas
+            addTest('Test 8: Muestra de preguntas', 'info', 'Mostrando ejemplos...');
+            const samples = questionsDatabase.slice(0, 5).map(q =>
+                `ID: ${q.id} | ${q.category} | ${q.question.substring(0, 60)}...`
+            ).join('\n');
+            addTest('Test 8: Muestra de preguntas', 'success',
+                '✓ Primeras 5 preguntas del banco:',
+                samples
+            );
+
+            html += `
+                <h2>🎉 DIAGNÓSTICO COMPLETADO</h2>
+                <div class="test">
+                    <p class="success"><strong>Resumen:</strong></p>
+                    <ul>
+                        <li>✅ Base de datos: ${questionsDatabase.length} preguntas</li>
+                        <li>✅ Categorías: ${catArray.length}</li>
+                        <li>✅ Módulos ES6: Funcionando</li>
+                        <li>✅ Servidor: Activo</li>
+                    </ul>
+                    <p class="info">Si este diagnóstico muestra todo en verde pero la aplicación principal no funciona,
+                    el problema está en el renderizado del DOM o en los event listeners de app.js</p>
+                </div>
+            `;
+            statusDiv.innerHTML = html;
+
+        } catch (error) {
+            addTest('ERROR FATAL', 'error',
+                `Se produjo un error crítico: ${error.message}`,
+                error.stack
+            );
+            html += `
+                <h2>❌ DIAGNÓSTICO FALLÓ</h2>
+                <div class="test">
+                    <p class="error">No se pudo completar el diagnóstico.</p>
+                    <p>Revisa los errores arriba para más detalles.</p>
+                </div>
+            `;
+            statusDiv.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

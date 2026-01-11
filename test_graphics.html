@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Gráficas - Generador de Exámenes</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            padding: 20px;
+        }
+        .test-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 30px;
+        }
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--accent-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+        .graphics-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .graphics-card {
+            background: var(--bg-card-hover);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .graphics-card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.2);
+        }
+        .graphics-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .graphics-card .id {
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+        .graphics-card .category {
+            background: rgba(99, 102, 241, 0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+        }
+        .graphics-card .type {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            margin: 5px 0;
+        }
+        .graphics-card .preview {
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 10px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .graphics-card.selected {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+        .btn-secondary {
+            background: #10b981;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        #status.show {
+            display: block;
+        }
+        #status.loading {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid var(--accent-color);
+        }
+        #status.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+        }
+        #status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-container">
+        <h1>🧪 Prueba de Preguntas con Gráficas</h1>
+
+        <div class="info-box">
+            <strong>📋 Objetivo:</strong> Verificar que las preguntas con gráficas TikZ, PGFPlots y otras se compilen correctamente a PDF.
+            <br><br>
+            <strong>⚙️ Funcionamiento:</strong> Selecciona preguntas con gráficas haciendo clic en ellas, luego compila a PDF para verificar que se visualicen correctamente.
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div>
+            <h2 style="color: var(--text-secondary); margin-bottom: 15px;">Preguntas con Gráficas Disponibles:</h2>
+            <div class="graphics-list" id="graphicsList"></div>
+        </div>
+
+        <div class="actions">
+            <button class="btn btn-secondary" onclick="selectAll()">✓ Seleccionar Todas las TikZ</button>
+            <button class="btn btn-secondary" onclick="selectRandom()">🎲 Seleccionar 3 Aleatorias</button>
+            <button class="btn btn-primary" onclick="compileTest()" id="compileBtn" disabled>
+                🚀 Compilar PDF de Prueba
+            </button>
+            <a href="/" class="btn" style="background: #64748b; color: white; text-decoration: none;">
+                ← Volver a la Aplicación
+            </a>
+        </div>
+
+        <div id="status"></div>
+    </div>
+
+    <script type="module">
+        import { localQuestions } from './questions_local.js';
+
+        const selectedQuestions = new Set();
+        let graphicsQuestions = [];
+
+        function init() {
+            // Filtrar preguntas con gráficas
+            graphicsQuestions = localQuestions.filter(q => q.has_graphics);
+
+            // Analizar tipos
+            const stats = {
+                total: graphicsQuestions.length,
+                tikz: 0,
+                pgfplots: 0,
+                graphicx: 0,
+                other: 0
+            };
+
+            graphicsQuestions.forEach(q => {
+                if (q.latex.includes('tikzpicture') || q.latex.includes('\\tikz')) {
+                    stats.tikz++;
+                    q.graphicType = 'TikZ';
+                }
+                if (q.latex.includes('pgfplots') || q.latex.includes('addplot')) {
+                    stats.pgfplots++;
+                    q.graphicType = 'PGFPlots';
+                }
+                if (q.latex.includes('includegraphics')) {
+                    stats.graphicx++;
+                    q.graphicType = 'Image';
+                }
+                if (!q.graphicType) {
+                    q.graphicType = 'Other';
+                    stats.other++;
+                }
+            });
+
+            // Mostrar estadísticas
+            document.getElementById('stats').innerHTML = `
+                <div class="stat-card">
+                    <div class="number">${stats.total}</div>
+                    <div class="label">Total con Gráficas</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${stats.tikz}</div>
+                    <div class="label">TikZ</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${stats.pgfplots}</div>
+                    <div class="label">PGFPlots</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number">${stats.graphicx}</div>
+                    <div class="label">Imágenes</div>
+                </div>
+            `;
+
+            // Renderizar lista
+            renderGraphicsList();
+        }
+
+        function renderGraphicsList() {
+            const html = graphicsQuestions.map(q => `
+                <div class="graphics-card ${selectedQuestions.has(q.id) ? 'selected' : ''}"
+                     onclick="toggleQuestion(${q.id})">
+                    <div class="header">
+                        <span class="id">ID: ${q.id}</span>
+                        <span class="category">${q.category}</span>
+                    </div>
+                    <div class="type">${q.graphicType}</div>
+                    <div>${q.question.substring(0, 80)}...</div>
+                    <div class="preview">${q.latex.substring(0, 60).replace(/</g, '&lt;').replace(/>/g, '&gt;')}...</div>
+                </div>
+            `).join('');
+
+            document.getElementById('graphicsList').innerHTML = html;
+        }
+
+        window.toggleQuestion = function(id) {
+            if (selectedQuestions.has(id)) {
+                selectedQuestions.delete(id);
+            } else {
+                selectedQuestions.add(id);
+            }
+            renderGraphicsList();
+            updateCompileButton();
+        };
+
+        window.selectAll = function() {
+            selectedQuestions.clear();
+            graphicsQuestions.filter(q => q.graphicType === 'TikZ').forEach(q => {
+                selectedQuestions.add(q.id);
+            });
+            renderGraphicsList();
+            updateCompileButton();
+        };
+
+        window.selectRandom = function() {
+            selectedQuestions.clear();
+            const shuffled = [...graphicsQuestions].sort(() => 0.5 - Math.random());
+            shuffled.slice(0, 3).forEach(q => selectedQuestions.add(q.id));
+            renderGraphicsList();
+            updateCompileButton();
+        };
+
+        function updateCompileButton() {
+            document.getElementById('compileBtn').disabled = selectedQuestions.size === 0;
+        }
+
+        window.compileTest = async function() {
+            const selected = graphicsQuestions.filter(q => selectedQuestions.has(q.id));
+
+            if (selected.length === 0) {
+                alert('Selecciona al menos una pregunta');
+                return;
+            }
+
+            showStatus('loading', `⏳ Compilando ${selected.length} pregunta(s) con gráficas...`);
+            document.getElementById('compileBtn').disabled = true;
+
+            try {
+                // Generar LaTeX
+                const questionsLatex = selected.map((q, i) => `
+\\item [{\\bfseries (${10} puntos)}]
+Pregunta ${i+1} - ${q.category} [${q.graphicType}]
+
+${q.latex}
+`).join('\n\n');
+
+                const latexContent = `\\documentclass[11pt]{exam}
+\\usepackage[utf8]{inputenc}
+\\usepackage[activeacute,spanish]{babel}
+\\usepackage{graphicx}
+\\graphicspath{{./FIGURASFNC2017/}}
+\\usepackage{amsmath}
+\\usepackage{amsfonts}
+\\usepackage{amssymb}
+\\usepackage{mathtools}
+\\usepackage{geometry}
+
+% Librerías para gráficas
+\\usepackage{tikz}
+\\usetikzlibrary{calc,arrows,shapes,patterns,positioning,decorations.pathreplacing}
+\\usepackage{pgfplots}
+\\pgfplotsset{compat=1.18}
+\\usepackage{xcolor}
+
+\\tikzset{>=stealth}
+
+\\geometry{
+    a4paper,
+    hmargin = {2.5cm, 2.5cm},
+    vmargin = {2cm, 2cm},
+}
+
+\\selectlanguage{spanish}
+
+\\begin{document}
+
+\\section*{Prueba de Gráficas - ${selected.length} Preguntas}
+
+\\vspace{0.5cm}
+
+\\textbf{Objetivo:} Verificar la correcta compilación de preguntas con gráficas TikZ, PGFPlots e imágenes.
+
+\\vspace{1cm}
+
+\\begin{enumerate}
+${questionsLatex}
+\\end{enumerate}
+
+\\end{document}`;
+
+                // Compilar
+                const response = await fetch('http://localhost:3000/compile-latex', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latexContent: latexContent,
+                        filename: 'test_graficas'
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showStatus('success', '✅ ¡PDF generado exitosamente! Las gráficas se compilaron correctamente.');
+
+                    // Descargar
+                    const pdfBlob = base64ToBlob(data.pdf, 'application/pdf');
+                    const url = URL.createObjectURL(pdfBlob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = data.filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                } else {
+                    showStatus('error', '❌ Error de compilación. Revisa la consola para más detalles.');
+                    console.error('Compilation error:', data.log);
+                }
+            } catch (error) {
+                showStatus('error', '❌ Error de conexión con el servidor');
+                console.error('Server error:', error);
+            } finally {
+                document.getElementById('compileBtn').disabled = false;
+            }
+        };
+
+        function base64ToBlob(base64, type) {
+            const binaryString = window.atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return new Blob([bytes], { type: type });
+        }
+
+        function showStatus(type, message) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = `show ${type}`;
+            statusDiv.textContent = message;
+
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    statusDiv.classList.remove('show');
+                }, 5000);
+            }
+        }
+
+        // Inicializar
+        init();
+    </script>
+</body>
+</html>
